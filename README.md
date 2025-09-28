@@ -42,7 +42,14 @@ Set the environment variable:
 ### Usage
 
 ```bash
-python facescan_online.py <image_path>
+# Scan faces from camera
+python facescan_online.py -c
+
+# Scan faces from image
+python facescan_online.py -i <image_path>
+
+# Scan faces from video
+python facescan_online.py -v <video_path>
 ```
 
-The script will detect faces and send the image to Bing Visual Search. Related web pages (including social media) will be printed in the terminal.
+The script will detect faces and, for images, send the image to Bing Visual Search. Related web pages (including social media) will be printed in the terminal for image scans.
