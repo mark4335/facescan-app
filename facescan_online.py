@@ -1,3 +1,4 @@
+
 import requests
 import cv2
 import sys
@@ -6,10 +7,8 @@ import os
 # Load the pre-trained Haar Cascade classifier for face detection
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
-FACEPP_API_KEY = os.getenv('FACEPP_API_KEY')
-FACEPP_API_SECRET = os.getenv('FACEPP_API_SECRET')
-FACEPP_SEARCH_URL = 'https://api-us.faceplusplus.com/facepp/v3/search'
-FACEPP_FACESET_TOKEN = os.getenv('FACEPP_FACESET_TOKEN')  # You need to create a faceset on Face++
+BING_API_KEY = os.getenv('BING_VISUAL_SEARCH_KEY')
+BING_SEARCH_URL = 'https://api.bing.microsoft.com/v7.0/images/visualsearch'
 
 def detect_faces(image_path):
     img = cv2.imread(image_path)
@@ -26,21 +25,26 @@ def detect_faces(image_path):
     cv2.destroyAllWindows()
     return faces, img
 
-def lookup_face_online(image_path):
-    if not FACEPP_API_KEY or not FACEPP_API_SECRET or not FACEPP_FACESET_TOKEN:
-        print("Face++ API credentials not set. Please set FACEPP_API_KEY, FACEPP_API_SECRET, and FACEPP_FACESET_TOKEN as environment variables.")
+def lookup_face_bing(image_path):
+    if not BING_API_KEY:
+        print("Bing Visual Search API key not set. Please set BING_VISUAL_SEARCH_KEY as an environment variable.")
         return
+    headers = {
+        'Ocp-Apim-Subscription-Key': BING_API_KEY
+    }
     with open(image_path, 'rb') as f:
-        files = {'image_file': f}
-        data = {
-            'api_key': FACEPP_API_KEY,
-            'api_secret': FACEPP_API_SECRET,
-            'faceset_token': FACEPP_FACESET_TOKEN
-        }
-        response = requests.post(FACEPP_SEARCH_URL, data=data, files=files)
+        files = {'image': f}
+        response = requests.post(BING_SEARCH_URL, headers=headers, files=files)
         if response.status_code == 200:
-            print("Face++ API response:")
-            print(response.json())
+            print("Bing Visual Search API response:")
+            data = response.json()
+            # Print related web pages (social media, etc.)
+            for tag in data.get('tags', []):
+                for action in tag.get('actions', []):
+                    if action.get('actionType') == 'PagesIncluding':
+                        print("Related web pages:")
+                        for item in action.get('data', []):
+                            print(f"- {item.get('name')}: {item.get('hostPageUrl')}")
         else:
             print(f"Error: {response.status_code}")
             print(response.text)
@@ -51,4 +55,4 @@ if __name__ == "__main__":
         sys.exit(1)
     image_path = sys.argv[1]
     detect_faces(image_path)
-    lookup_face_online(image_path)
+    lookup_face_bing(image_path)

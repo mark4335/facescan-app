@@ -29,13 +29,15 @@ The app will display the image with detected faces highlighted.
 
 ---
 
-## Online Face Lookup (Face++)
+## Online Face Lookup (Bing Visual Search)
 
-You can use the Face++ API to look up faces online. You need to sign up at https://www.faceplusplus.com/ and create a FaceSet, then set these environment variables:
+You can use the Bing Visual Search API to look up faces and find related web/social media pages. You need to sign up for a free Azure account and get a Bing Visual Search API key:
 
-- `FACEPP_API_KEY`
-- `FACEPP_API_SECRET`
-- `FACEPP_FACESET_TOKEN`
+- https://portal.azure.com/
+
+Set the environment variable:
+
+- `BING_VISUAL_SEARCH_KEY`
 
 ### Usage
 
@@ -43,4 +45,4 @@ You can use the Face++ API to look up faces online. You need to sign up at https
 python facescan_online.py <image_path>
 ```
 
-The script will detect faces and send the image to Face++ for online lookup. The API response will be printed in the terminal.
+The script will detect faces and send the image to Bing Visual Search. Related web pages (including social media) will be printed in the terminal.
