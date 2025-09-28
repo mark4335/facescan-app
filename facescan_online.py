@@ -32,15 +32,32 @@ def lookup_face_bing(image_path):
         files = {'image': f}
         response = requests.post(BING_SEARCH_URL, headers=headers, files=files)
         if response.status_code == 200:
-            print("Bing Visual Search API response:")
             data = response.json()
-            # Print related web pages (social media, etc.)
+            social_links = []
+            tag_summary = []
+            print("\n--- Social Media & Related Links ---")
             for tag in data.get('tags', []):
+                tag_name = tag.get('displayName', 'Unknown')
+                tag_summary.append(tag_name)
                 for action in tag.get('actions', []):
                     if action.get('actionType') == 'PagesIncluding':
-                        print("Related web pages:")
                         for item in action.get('data', []):
-                            print(f"- {item.get('name')}: {item.get('hostPageUrl')}")
+                            url = item.get('hostPageUrl', '')
+                            name = item.get('name', '')
+                            # Heuristic: print if link is to a known social media domain
+                            if any(s in url for s in ['facebook.com', 'instagram.com', 'twitter.com', 'linkedin.com', 'tiktok.com']):
+                                print(f"Social: {name} -> {url}")
+                                social_links.append(url)
+                            else:
+                                print(f"Other: {name} -> {url}")
+            print("\n--- Summary ---")
+            print(f"Tags found: {', '.join(tag_summary) if tag_summary else 'None'}")
+            if social_links:
+                print(f"Social media profiles/links found: {len(social_links)}")
+                for link in social_links:
+                    print(f"- {link}")
+            else:
+                print("No social media profiles/links found.")
         else:
             print(f"Error: {response.status_code}")
             print(response.text)
